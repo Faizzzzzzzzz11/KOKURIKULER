@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F.I.F.A - French Fries & Pudding</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- VARIABEL CSS --- */
+        :root {
+            --primary: #e74c3c;
+            --secondary: #f39c12;
+            --accent: #2ecc71;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --text: #333;
+            --white: #ffffff;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        /* --- Gaya Umum --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* Background Bergerak */
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- Header --- */
+        header {
+            background: rgba(44, 62, 80, 0.9); /* Efek gelap transparan */
+            backdrop-filter: blur(10px); /* Efek blur modern */
+            color: var(--white);
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            margin: 5px 0 0;
+            font-style: italic;
+            opacity: 0.8;
+        }
+
+        /* --- Bagian Verifikasi --- */
+        .verification-section {
+            background-color: rgba(255, 255, 255, 0.95); /* Putih transparan */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        .verification-section h2 {
+            margin-top: 0;
+            color: var(--dark);
+        }
+        .verification-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            max-width: 400px;
+            margin: 20px auto 0;
+        }
+        .verification-form label {
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95em;
+            color: var(--dark);
+        }
+        .verification-form input, 
+        .verification-form select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 1em;
+            box-sizing: border-box;
+            transition: var(--transition);
+            background-color: rgba(255,255,255,0.8);
+        }
+        .verification-form input:focus, 
+        .verification-form select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 8px rgba(46, 204, 113, 0.3);
+        }
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .verify-button, .reset-button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            flex-grow: 1;
+        }
+        .verify-button {
+            background: linear-gradient(135deg, var(--accent) 0%, #27ae60 100%);
+            color: var(--white);
+            box-shadow: 0 4px 6px rgba(46, 204, 113, 0.3);
+        }
+        .verify-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(46, 204, 113, 0.4);
+        }
+        .reset-button {
+            background: linear-gradient(135deg, var(--primary) 0%, #c0392b 100%);
+            color: var(--white);
+            box-shadow: 0 4px 6px rgba(231, 76, 60, 0.3);
+        }
+        .reset-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(231, 76, 60, 0.4);
+        }
+
+        /* --- Menu dan Keranjang --- */
+        .menu-section, .cart-section {
+            display: none;
+        }
+        .menu-section.verified, .cart-section.verified {
+            display: block;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .menu-section {
+            padding: 40px 0;
+        }
+        .menu-section h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+            color: var(--white);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .menu-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        .menu-item {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            padding: 20px;
+            text-align: center;
+            transition: var(--transition);
+        }
+        .menu-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.2);
+        }
+        .menu-item img {
+            max-width: 100%;
+            height: 400px; /* Ukuran tinggi untuk A4 */
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+        }
+        .menu-item h3 {
+            margin: 10px 0;
+            font-size: 1.5em;
+            color: var(--dark);
+        }
+        .menu-item .price {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .menu-item .combo-badge {
+            background-color: var(--primary);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .cart-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 40px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        .cart-section h2 {
+            text-align: center;
+            margin-top: 0;
+            color: var(--dark);
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .cart-item-name {
+            font-weight: bold;
+        }
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .quantity-controls button {
+            background-color: var(--dark);
+            color: var(--white);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: var(--transition);
+        }
+        .quantity-controls button:hover {
+            background-color: #34495e;
+            transform: scale(1.1);
+        }
+        .total-price {
+            text-align: right;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-top: 20px;
+            color: var(--dark);
+        }
+        .order-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, #c0392b 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: var(--transition);
+            box-shadow: 0 4px 6px rgba(231, 76, 60, 0.3);
+        }
+        .order-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(231, 76, 60, 0.4);
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            background: rgba(44, 62, 80, 0.9);
+            backdrop-filter: blur(10px);
+            color: var(--white);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1>F.I.F.A</h1>
+                <p>French Fries & Pudding</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <section class="verification-section" id="verification-section">
+            <h2>Verifikasi Diri Terlebih Dahulu</h2>
+            <p>Silakan isi data di bawah ini untuk melanjutkan pemesanan.</p>
+            <form class="verification-form" id="verification-form">
+                <label for="status">Status:</label>
+                <select id="status" name="status" required onchange="toggleStudentFields()">
+                    <option value="">-- Pilih Status --</option>
+                    <option value="Siswa">Siswa</option>
+                    <option value="Guru">Guru</option>
+                    <option value="Lainnya">Lainnya</option>
+                </select>
+
+                <div id="student-fields">
+                    <label for="kelas">Kelas:</label>
+                    <input type="text" id="kelas" name="kelas" placeholder="Contoh: 8A">
+
+                    <label for="absen">No. Absen:</label>
+                    <input type="text" id="absen" name="absen" placeholder="Contoh: 15">
+                </div>
+
+                <label for="name">Nama Lengkap:</label>
+                <input type="text" id="name" name="name" placeholder="Ketik nama lengkap Anda" required>
+
+                <div class="form-buttons">
+                    <button type="submit" class="verify-button">Verifikasi & Lanjutkan</button>
+                    <button type="button" class="reset-button" onclick="resetForm()">Reset</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="menu-section" id="menu-section">
+            <h2>Menu Kami</h2>
+            <div class="menu-list">
+                <div class="menu-item">
+                    <img src="6.png" alt="French Fries">
+                    <h3>French Fries</h3>
+                    <p>Kentang goreng renyah dan gurih, teman setia yang sempurna.</p>
+                    <p class="price">Rp 8.000</p>
+                </div>
+                <div class="menu-item">
+                    <img src="7.png" alt="Milk Chocolate Pudding">
+                    <h3>Milk Chocolate Pudding</h3>
+                    <p>Puding coklat susu yang lembut dan manis, meleleh di mulut.</p>
+                    <p class="price">Rp 4.000</p>
+                </div>
+                <div class="menu-item">
+                    <img src="8.png" alt="Combo Hemat 1">
+                    <span class="combo-badge">HEMAT!</span>
+                    <h3>Combo Hemat 1</h3>
+                    <p>Perpaduan sempurna French Fries dan Milk Chocolate Pudding.</p>
+                    <p class="price">Rp 10.000</p>
+                </div>
+                <div class="menu-item">
+                    <img src="9.png" alt="Combo Hemat 2">
+                    <span class="combo-badge">HEMAT!</span>
+                    <h3>Combo Hemat 2</h3>
+                    <p>Dua porsi French Fries super renyah untuk berbagi kebahagiaan.</p>
+                    <p class="price">Rp 15.000</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="cart-section" id="cart-section">
+            <h2>Keranjang Belanja</h2>
+            
+            <div class="cart-item">
+                <span class="cart-item-name">French Fries</span>
+                <div class="quantity-controls">
+                    <button onclick="changeQuantity('fries', -1)">-</button>
+                    <span id="fries-qty">0</span>
+                    <button onclick="changeQuantity('fries', 1)">+</button>
+                </div>
+            </div>
+
+            <div class="cart-item">
+                <span class="cart-item-name">Milk Chocolate Pudding</span>
+                <div class="quantity-controls">
+                    <button onclick="changeQuantity('pudding', -1)">-</button>
+                    <span id="pudding-qty">0</span>
+                    <button onclick="changeQuantity('pudding', 1)">+</button>
+                </div>
+            </div>
+
+            <div class="cart-item">
+                <span class="cart-item-name">Combo Hemat 1</span>
+                <div class="quantity-controls">
+                    <button onclick="changeQuantity('combo1', -1)">-</button>
+                    <span id="combo1-qty">0</span>
+                    <button onclick="changeQuantity('combo1', 1)">+</button>
+                </div>
+            </div>
+
+            <div class="cart-item">
+                <span class="cart-item-name">Combo Hemat 2</span>
+                <div class="quantity-controls">
+                    <button onclick="changeQuantity('combo2', -1)">-</button>
+                    <span id="combo2-qty">0</span>
+                    <button onclick="changeQuantity('combo2', 1)">+</button>
+                </div>
+            </div>
+
+            <div class="total-price">
+                Total: Rp <span id="total-price">0</span>
+            </div>
+
+            <button class="order-button" onclick="placeOrder()">
+                <i class="fab fa-whatsapp"></i> Pesan Sekarang via WhatsApp
+            </button>
+        </section>
+
+    </main>
+
+    <footer>
+        <p> SMP Negeri 1 Godean, Jalan Jae Sumantoro, Sidoluhur, Godean, Sleman, Yogyakarta 55264</p>
+    </footer>
+
+    <script>
+        // Data produk
+        const products = {
+            fries: { name: 'French Fries', price: 8000 },
+            pudding: { name: 'Milk Chocolate Pudding', price: 4000 },
+            combo1: { name: 'Combo Hemat 1 (Fries + Pudding)', price: 10000 },
+            combo2: { name: 'Combo Hemat 2 (2x Fries)', price: 15000 }
+        };
+
+        // State keranjang
+        let cart = {
+            fries: 0,
+            pudding: 0,
+            combo1: 0,
+            combo2: 0
+        };
+
+        // State data verifikasi pengguna
+        let userData = {
+            status: '',
+            kelas: '',
+            name: '',
+            absen: ''
+        };
+
+        // --- FUNGSI BARU UNTUK RESET FORM ---
+        function resetForm() {
+            document.getElementById('verification-form').reset();
+            const studentFields = document.getElementById('student-fields');
+            studentFields.style.display = 'flex';
+            studentFields.style.flexDirection = 'column';
+            studentFields.style.gap = '15px';
+        }
+
+        // --- LOGIKA UNTUK MENYEMBUNYIKAN/MENAMPILKAN FIELD ---
+        function toggleStudentFields() {
+            const status = document.getElementById('status').value;
+            const studentFields = document.getElementById('student-fields');
+            
+            if (status === 'Guru') {
+                studentFields.style.display = 'none';
+            } else {
+                studentFields.style.display = 'flex';
+                studentFields.style.flexDirection = 'column';
+                studentFields.style.gap = '15px';
+            }
+        }
+
+        // --- LOGIKA VERIFIKASI ---
+        document.getElementById('verification-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            userData.status = document.getElementById('status').value;
+            userData.kelas = document.getElementById('kelas').value;
+            userData.name = document.getElementById('name').value;
+            userData.absen = document.getElementById('absen').value;
+
+            document.getElementById('verification-section').style.display = 'none';
+            document.getElementById('menu-section').classList.add('verified');
+            document.getElementById('cart-section').classList.add('verified');
+        });
+
+        // --- LOGIKA KERANJANG ---
+        function changeQuantity(product, change) {
+            cart[product] += change;
+            if (cart[product] < 0) {
+                cart[product] = 0;
+            }
+            updateCartDisplay();
+        }
+
+        function updateCartDisplay() {
+            document.getElementById('fries-qty').innerText = cart.fries;
+            document.getElementById('pudding-qty').innerText = cart.pudding;
+            document.getElementById('combo1-qty').innerText = cart.combo1;
+            document.getElementById('combo2-qty').innerText = cart.combo2;
+
+            const total = (cart.fries * products.fries.price) + 
+                          (cart.pudding * products.pudding.price) +
+                          (cart.combo1 * products.combo1.price) +
+                          (cart.combo2 * products.combo2.price);
+            
+            const formattedTotal = total.toLocaleString('id-ID');
+            document.getElementById('total-price').innerText = formattedTotal;
+        }
+
+        // --- FUNGSI UNTUK MENDAPATKAN WAKTU SAAT INI ---
+        function getCurrentTime() {
+            const now = new Date();
+            return now.toLocaleString('id-ID', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+
+        // --- LOGIKA PEMESANAN ---
+        function placeOrder() {
+            const total = (cart.fries * products.fries.price) + 
+                          (cart.pudding * products.pudding.price) +
+                          (cart.combo1 * products.combo1.price) +
+                          (cart.combo2 * products.combo2.price);
+
+            if (total === 0) {
+                alert('Keranjang belanja Anda masih kosong!');
+                return;
+            }
+
+            const ownerPhoneNumber = "6281292425401";
+            const orderTime = getCurrentTime(); // Mendapatkan waktu pemesanan
+
+            let ownerMessage = "🔔 *NOTIFIKASI PESANAN BARU DI F.I.F.A!*\n\n";
+            ownerMessage += "Detail Pelanggan:\n";
+            ownerMessage += `Status: ${userData.status}\n`;
+            if (userData.kelas) ownerMessage += `Kelas: ${userData.kelas}\n`;
+            ownerMessage += `Nama: ${userData.name}\n`;
+            if (userData.absen) ownerMessage += `No. Absen: ${userData.absen}\n`;
+            ownerMessage += `Waktu Pemesanan: ${orderTime}\n`; // Menambahkan waktu pemesanan
+            ownerMessage += "\nDetail Pesanan:\n";
+            if (cart.fries > 0) ownerMessage += `- ${products.fries.name} x ${cart.fries}\n`;
+            if (cart.pudding > 0) ownerMessage += `- ${products.pudding.name} x ${cart.pudding}\n`;
+            if (cart.combo1 > 0) ownerMessage += `- ${products.combo1.name} x ${cart.combo1}\n`;
+            if (cart.combo2 > 0) ownerMessage += `- ${products.combo2.name} x ${cart.combo2}\n`;
+            ownerMessage += `\nTotal: Rp ${total.toLocaleString('id-ID')}`;
+            
+            const encodedOwnerMessage = encodeURIComponent(ownerMessage);
+            const ownerWhatsappUrl = `https://wa.me/${ownerPhoneNumber}?text=${encodedOwnerMessage}`;
+
+            let customerMessage = "Halo, pesanan Anda di F.I.F.A telah kami terima.\n\n";
+            customerMessage += "Detail Pesanan Anda:\n";
+            if (cart.fries > 0) customerMessage += `- ${products.fries.name} x ${cart.fries}\n`;
+            if (cart.pudding > 0) customerMessage += `- ${products.pudding.name} x ${cart.pudding}\n`;
+            if (cart.combo1 > 0) customerMessage += `- ${products.combo1.name} x ${cart.combo1}\n`;
+            if (cart.combo2 > 0) customerMessage += `- ${products.combo2.name} x ${cart.combo2}\n`;
+            customerMessage += `\nTotal: Rp ${total.toLocaleString('id-ID')}`;
+            customerMessage += "\n\nMohon tunggu konfirmasi selanjutnya ya. Terima kasih!";
+
+            const encodedCustomerMessage = encodeURIComponent(customerMessage);
+            const customerWhatsappUrl = `https://wa.me/${ownerPhoneNumber}?text=${encodedCustomerMessage}`;
+
+            window.open(ownerWhatsappUrl, '_blank');
+            setTimeout(() => {
+                window.open(customerWhatsappUrl, '_blank');
+            }, 500);
+        }
+
+        // Inisialisasi tampilan saat halaman dimuat
+        updateCartDisplay();
+    </script>
+
+</body>
+</html>
